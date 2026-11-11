@@ -8,10 +8,12 @@
 <meta name="description" content="Je krijgt een kort rapport in gewone taal, met wat er goed gaat en wat beter kan.">
 <!--
   Gratis websitescan, stap 1: scan aanvragen.
-  BBsS · BenBuilds Solutions. Concept: niet live zetten.
+  BBsS · BenBuilds Solutions. Concept.
 
   Dit is één los bestand. De CSS staat hieronder in <style>, er zijn geen externe bestanden.
-  Nog in te vullen (zoek op de blokhaken): SCAN-WEBHOOK-URL (1x), PRIVACYVERKLARING-URL (2x), LIMIET-REGEL (1x).
+  Het formulier gaat naar de n8n-workflow "BB&S — websitescan aanvragen" (/webhook/websitescan).
+  Die slaat de aanvraag op en stuurt de bezoeker door naar check-je-mail.html.
+  Nog in te vullen (zoek op de blokhaken): PRIVACYVERKLARING-URL (2x), LIMIET-REGEL (1x).
   Voorlopige teksten staan tussen opmerkingen met TEKST VOORLOPIG.
 -->
 <style>
@@ -463,7 +465,7 @@ a:hover { color: var(--paars-donker); }
 
     <!-- ============ Formulier: scan aanvragen ============ -->
     <div class="aanvraag">
-      <form class="venster" id="scanformulier" action="[SCAN-WEBHOOK-URL]" method="post" accept-charset="utf-8" aria-labelledby="kop">
+      <form class="venster" id="scanformulier" action="https://n8n.oyoy.online/webhook/websitescan" method="post" accept-charset="utf-8" aria-labelledby="kop">
 
         <div class="venster__balk">
           <div class="venster__stippen" aria-hidden="true"><span></span><span></span><span></span></div>

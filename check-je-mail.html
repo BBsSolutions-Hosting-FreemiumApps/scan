@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Kijk in je mail | BBsS · BenBuilds Solutions</title>
+<!--
+  Gratis websitescan: de pagina na het aanvragen.
+  BBsS · BenBuilds Solutions. Concept.
+
+  De n8n-workflow "BB&S — websitescan aanvragen" stuurt de bezoeker hierheen.
+  Dit is één los bestand, met dezelfde huisstijl als index.html.
+  Nog in te vullen (zoek op de blokhaken): PRIVACYVERKLARING-URL (1x).
+  Voorlopige teksten staan tussen opmerkingen met TEKST VOORLOPIG.
+-->
+<style>
+/* ------------------------------------------------------------------
+   1. Huisstijl: dezelfde kleuren en letters als index.html
+   ------------------------------------------------------------------ */
+:root {
+  --paars: #5F2EAA;
+  --paars-donker: #47207F;
+  --grafiet: #24252B;
+  --staal: #4B505A;
+  --aluminium: #C3C7CF;
+  --wit: #FFFFFF;
+  --metaal: linear-gradient(180deg, #FBFBFD 0%, #E7E9EE 46%, #D5D9E0 54%, #ECEEF2 100%);
+
+  --kopletter: Bahnschrift, "DIN Alternate", "Franklin Gothic Medium", "Nimbus Sans Narrow", sans-serif-condensed, sans-serif;
+  --leesletter: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+}
+
+/* ------------------------------------------------------------------
+   2. Basis
+   ------------------------------------------------------------------ */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--wit);
+  color: var(--grafiet);
+  font-family: var(--leesletter);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+h1, p { margin: 0; }
+
+a {
+  color: var(--paars);
+  text-decoration-thickness: .08em;
+  text-underline-offset: .18em;
+}
+a:hover { color: var(--paars-donker); }
+
+:focus-visible {
+  outline: 3px solid var(--paars);
+  outline-offset: 3px;
+}
+
+.pagina {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 5vw, 3rem);
+}
+
+/* ------------------------------------------------------------------
+   3. Header
+   ------------------------------------------------------------------ */
+.kop { padding-top: 1.25rem; }
+
+.merk {
+  color: var(--staal);
+  font-family: var(--kopletter);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.merk__kort { color: var(--paars); }
+
+/* ------------------------------------------------------------------
+   4. Hetzelfde browservenster als op de scanpagina, nu met de bevestiging
+   ------------------------------------------------------------------ */
+.bevestiging { padding-top: clamp(2rem, 6vw, 3.5rem); }
+
+.venster {
+  max-width: 36rem;
+  overflow: hidden;
+  border: 1px solid var(--aluminium);
+  border-radius: 1.125rem;
+  background: var(--wit);
+  box-shadow:
+    0 1px 2px rgba(36, 37, 43, .08),
+    0 2rem 3.5rem -2rem rgba(71, 32, 127, .45);
+}
+
+.venster__balk {
+  padding: .875rem 1.25rem;
+  border-bottom: 1px solid transparent; /* zichtbaar in de hoogcontrastmodus van Windows */
+  background: var(--metaal);
+}
+
+.venster__stippen {
+  display: flex;
+  gap: .4375rem;
+}
+.venster__stippen span {
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #B9BEC7 45%, #747A85 100%);
+}
+
+.venster__pagina {
+  position: relative;
+  display: grid;
+  row-gap: 1rem;
+  padding: 1.75rem 1.25rem 1.625rem;
+}
+
+/* De scanlijn staat stil: het verzenden is klaar */
+.venster__pagina::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, rgba(95, 46, 170, 0) 0%, var(--paars) 18%, #A27BE6 50%, var(--paars) 82%, rgba(95, 46, 170, 0) 100%);
+  box-shadow: 0 0 .75rem .0625rem rgba(95, 46, 170, .45);
+  pointer-events: none;
+}
+
+.envelop {
+  width: 3rem;
+  height: 3rem;
+  color: var(--paars);
+}
+
+.bevestiging__kop {
+  color: var(--paars);
+  font-family: var(--kopletter);
+  font-size: clamp(2.25rem, 9vw, 3rem);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.bevestiging__tekst {
+  max-width: 34ch;
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.hint {
+  max-width: 44ch;
+  padding-top: 1rem;
+  border-top: 1px solid var(--aluminium);
+  color: var(--staal);
+}
+
+/* ------------------------------------------------------------------
+   5. Footer
+   ------------------------------------------------------------------ */
+.voet {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem 2rem;
+  margin-top: clamp(3rem, 9vw, 6rem);
+  padding: 1.25rem 0 2rem;
+  border-top: 1px solid var(--aluminium);
+  color: var(--staal);
+  font-size: .9375rem;
+}
+
+@media (min-width: 60em) {
+  .venster__balk,
+  .venster__pagina {
+    padding-right: 1.75rem;
+    padding-left: 1.75rem;
+  }
+}
+</style>
+</head>
+<body>
+<div class="pagina">
+
+  <!-- ============ Header ============ -->
+  <header class="kop">
+    <p class="merk"><span class="merk__kort">BBsS</span> · BenBuilds Solutions</p>
+  </header>
+
+  <!-- ============ Bevestiging ============ -->
+  <main class="bevestiging">
+    <div class="venster">
+      <div class="venster__balk">
+        <div class="venster__stippen" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="venster__pagina">
+        <svg class="envelop" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="5" y="11" width="38" height="27" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M7 14l17 13 17-13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <h1 class="bevestiging__kop">Bedankt!</h1>
+        <p class="bevestiging__tekst">Kijk in je mail en bevestig je e-mailadres. Daarna sturen we je het rapport.</p>
+
+        <!-- TEKST VOORLOPIG -->
+        <p class="hint">Geen mail gezien? Kijk ook bij je ongewenste mail. Verkeerd e-mailadres ingevuld? <a href="index.html">Vraag de scan opnieuw aan</a>.</p>
+        <!-- /TEKST VOORLOPIG -->
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ Footer ============ -->
+  <footer class="voet">
+    <p>BBsS · BenBuilds Solutions</p>
+    <!-- TEKST VOORLOPIG -->
+    <p><a href="[PRIVACYVERKLARING-URL]">Privacyverklaring</a></p>
+    <!-- /TEKST VOORLOPIG -->
+  </footer>
+
+</div>
+</body>
+</html>
