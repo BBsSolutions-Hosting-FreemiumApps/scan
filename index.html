@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Laat je website gratis scannen | BBsS · BenBuilds Solutions</title>
+<meta name="description" content="Je krijgt een kort rapport in gewone taal, met wat er goed gaat en wat beter kan.">
+<!--
+  Gratis websitescan, stap 1: scan aanvragen.
+  BBsS · BenBuilds Solutions. Concept: niet live zetten.
+
+  Dit is één los bestand. De CSS staat hieronder in <style>, er zijn geen externe bestanden.
+  Nog in te vullen (zoek op de blokhaken): SCAN-WEBHOOK-URL (1x), PRIVACYVERKLARING-URL (2x), LIMIET-REGEL (1x).
+  Voorlopige teksten staan tussen opmerkingen met TEKST VOORLOPIG.
+-->
+<style>
+/* ------------------------------------------------------------------
+   1. Huisstijl: kleuren en letters. Pas ze hier op één plek aan.
+   ------------------------------------------------------------------ */
+:root {
+  --paars: #5F2EAA;          /* hoofdkleur */
+  --paars-donker: #47207F;   /* knop bij aanwijzen */
+  --paars-diep: #2F1554;     /* knop bij indrukken */
+  --grafiet: #24252B;        /* leestekst */
+  --staal: #4B505A;          /* bijtekst, metallic grijs */
+  --staal-rand: #646A75;     /* randen van invoervelden */
+  --aluminium: #C3C7CF;      /* lijnen */
+  --wit: #FFFFFF;
+  --rood: #B3261E;           /* veld is niet goed ingevuld */
+  --metaal: linear-gradient(180deg, #FBFBFD 0%, #E7E9EE 46%, #D5D9E0 54%, #ECEEF2 100%);
+
+  /* Systeemletters: er wordt niets van buiten geladen. */
+  --kopletter: Bahnschrift, "DIN Alternate", "Franklin Gothic Medium", "Nimbus Sans Narrow", sans-serif-condensed, sans-serif;
+  --leesletter: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+}
+
+/* ------------------------------------------------------------------
+   2. Basis
+   ------------------------------------------------------------------ */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--wit);
+  color: var(--grafiet);
+  font-family: var(--leesletter);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+h1, h2, p, ol { margin: 0; }
+
+a {
+  color: var(--paars);
+  text-decoration-thickness: .08em;
+  text-underline-offset: .18em;
+}
+a:hover { color: var(--paars-donker); }
+
+:focus-visible {
+  outline: 3px solid var(--paars);
+  outline-offset: 3px;
+}
+
+/* Alleen voor schermlezers */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pagina {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 5vw, 3rem);
+}
+
+/* ------------------------------------------------------------------
+   3. Header
+   ------------------------------------------------------------------ */
+.kop { padding-top: 1.25rem; }
+
+.merk {
+  color: var(--staal);
+  font-family: var(--kopletter);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.merk__kort { color: var(--paars); }
+
+/* ------------------------------------------------------------------
+   4. Indeling: op mobiel onder elkaar, op breed scherm twee kolommen
+   ------------------------------------------------------------------ */
+.scan {
+  display: grid;
+  row-gap: 1.75rem;
+  padding-top: clamp(2rem, 6vw, 3.5rem);
+}
+
+.intro__kop {
+  color: var(--paars);
+  font-family: var(--kopletter);
+  font-size: clamp(2.25rem, 11vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.subkop {
+  max-width: 38ch;
+  margin-top: 1rem;
+  font-size: 1.25rem;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.werkwijze { margin-top: .75rem; }
+
+/* ------------------------------------------------------------------
+   5. Formulier als browservenster: het adresveld is de adresbalk
+   ------------------------------------------------------------------ */
+.venster {
+  max-width: 36rem;
+  overflow: hidden;
+  border: 1px solid var(--aluminium);
+  border-radius: 1.125rem;
+  background: var(--wit);
+  box-shadow:
+    0 1px 2px rgba(36, 37, 43, .08),
+    0 2rem 3.5rem -2rem rgba(71, 32, 127, .45);
+}
+
+.venster__balk {
+  padding: .875rem 1.25rem 1.125rem;
+  border-bottom: 1px solid transparent; /* wordt zichtbaar in de hoogcontrastmodus van Windows */
+  background: var(--metaal);
+}
+
+.venster__stippen {
+  display: flex;
+  gap: .4375rem;
+  margin-bottom: .75rem;
+}
+.venster__stippen span {
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #B9BEC7 45%, #747A85 100%);
+}
+
+.venster__pagina {
+  position: relative;
+  display: grid;
+  row-gap: 1rem;
+  padding: 1.375rem 1.25rem 1.375rem;
+}
+
+/* De scanlijn: scheidt adresbalk en formulier, en loopt mee tijdens het versturen */
+.venster__pagina::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, rgba(95, 46, 170, 0) 0%, var(--paars) 18%, #A27BE6 50%, var(--paars) 82%, rgba(95, 46, 170, 0) 100%);
+  box-shadow: 0 0 .75rem .0625rem rgba(95, 46, 170, .45);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------
+   6. Velden
+   ------------------------------------------------------------------ */
+.veld {
+  display: grid;
+  row-gap: .375rem;
+}
+
+.veld label { font-weight: 600; }
+
+.optioneel {
+  color: var(--staal);
+  font-weight: 400;
+}
+
+.veld input {
+  width: 100%;
+  min-height: 3rem;
+  padding: .5rem .875rem;
+  border: 1.5px solid var(--staal-rand);
+  border-radius: .625rem;
+  background-color: var(--wit);
+  color: var(--grafiet);
+  font: inherit;
+}
+.veld input:hover { border-color: var(--grafiet); }
+.veld input:focus-visible { border-color: var(--paars); }
+
+.hint {
+  color: var(--staal);
+  font-size: .9375rem;
+}
+
+/* Adresbalk */
+.veld--adres input {
+  padding-left: 2.875rem;
+  border-radius: 62.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234B505A' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c3.5 3.2 3.5 14.8 0 18M12 3c-3.5 3.2-3.5 14.8 0 18'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left .9375rem center;
+  background-size: 1.25rem;
+  font-size: 1.125rem;
+}
+
+/* Fout ingevuld: rode rand en een uitroepteken, dus niet alleen kleur */
+.veld input:user-invalid {
+  padding-right: 2.75rem;
+  border-width: 2px;
+  border-color: var(--rood);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23B3261E'/%3E%3Cpath d='M12 6.5v7' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='17' r='1.4' fill='%23fff'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .875rem center;
+  background-size: 1.25rem;
+}
+.veld--adres input:user-invalid {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234B505A' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c3.5 3.2 3.5 14.8 0 18M12 3c-3.5 3.2-3.5 14.8 0 18'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23B3261E'/%3E%3Cpath d='M12 6.5v7' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='17' r='1.4' fill='%23fff'/%3E%3C/svg%3E");
+  background-position: left .9375rem center, right .875rem center;
+  background-size: 1.25rem, 1.25rem;
+}
+
+/* Honeypot tegen spam: bezoekers zien dit veld niet */
+.hp { display: none; }
+
+/* ------------------------------------------------------------------
+   7. Vinkjes (staan in de HTML allebei standaard uit)
+   ------------------------------------------------------------------ */
+.vink {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  column-gap: .75rem;
+  align-items: start;
+}
+
+.vink input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: grid;
+  place-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: .0625rem 0 0;
+  border: 2px solid var(--staal-rand);
+  border-radius: .375rem;
+  background: var(--wit);
+  cursor: pointer;
+}
+.vink input::before {
+  content: "";
+  width: .8125rem;
+  height: .8125rem;
+  background: var(--wit);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  transform: scale(0);
+  transition: transform .12s ease-out;
+}
+.vink input:hover { border-color: var(--grafiet); }
+.vink input:checked {
+  border-color: var(--paars);
+  background: var(--paars);
+}
+.vink input:checked::before { transform: scale(1); }
+.vink input:user-invalid { border-color: var(--rood); }
+
+.vink label { cursor: pointer; }
+
+.nieuw-tabblad {
+  width: .8125em;
+  height: .8125em;
+  margin-left: .2em;
+  vertical-align: -.05em;
+}
+
+/* ------------------------------------------------------------------
+   8. Knop en regels eronder
+   ------------------------------------------------------------------ */
+.knop {
+  display: block;
+  width: 100%;
+  min-height: 3.5rem;
+  margin-top: .25rem;
+  padding: .75rem 1.25rem;
+  border: 2px solid transparent;
+  border-radius: .75rem;
+  background: var(--paars);
+  box-shadow: 0 .625rem 1.25rem -.625rem rgba(71, 32, 127, .7);
+  color: var(--wit);
+  font-family: var(--kopletter);
+  font-size: 1.3125rem;
+  font-weight: 700;
+  letter-spacing: .015em;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color .15s ease, transform .08s ease;
+}
+.knop:hover { background: var(--paars-donker); }
+.knop:active {
+  background: var(--paars-diep);
+  transform: translateY(1px);
+}
+
+.limiet {
+  max-width: 36rem;
+  margin-top: .875rem;
+  padding: 0 .25rem;
+  color: var(--staal);
+  font-size: .9375rem;
+}
+
+/* Tijdens het versturen (klasse komt van het scriptje onderaan) */
+.is-bezig .knop {
+  opacity: .75;
+  cursor: progress;
+}
+.is-bezig .venster__pagina::before {
+  animation: scanlijn 1.4s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+}
+@keyframes scanlijn {
+  from { top: 0; }
+  to { top: calc(100% - 3px); }
+}
+
+/* ------------------------------------------------------------------
+   9. Zo werkt het
+   ------------------------------------------------------------------ */
+.werkwijze__kop {
+  margin-bottom: 1rem;
+  font-family: var(--kopletter);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stappen {
+  display: grid;
+  row-gap: .75rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: stap;
+}
+.stappen li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  column-gap: .875rem;
+  align-items: center;
+  counter-increment: stap;
+}
+.stappen li::before {
+  content: counter(stap);
+  content: counter(stap) / "";
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--aluminium);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #FFFFFF 0%, #E4E7EC 55%, #C9CDD4 100%);
+  color: var(--paars);
+  font-family: var(--kopletter);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------------
+   10. Footer
+   ------------------------------------------------------------------ */
+.voet {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem 2rem;
+  margin-top: clamp(3rem, 9vw, 6rem);
+  padding: 1.25rem 0 2rem;
+  border-top: 1px solid var(--aluminium);
+  color: var(--staal);
+  font-size: .9375rem;
+}
+
+/* ------------------------------------------------------------------
+   11. Breed scherm
+   ------------------------------------------------------------------ */
+@media (min-width: 60em) {
+  .scan {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "intro aanvraag"
+      "werkwijze aanvraag";
+    column-gap: clamp(3rem, 7vw, 6rem);
+    row-gap: 2.5rem;
+    align-items: start;
+  }
+  .intro { grid-area: intro; padding-top: .5rem; }
+  .aanvraag { grid-area: aanvraag; }
+  .werkwijze { grid-area: werkwijze; margin-top: 0; }
+
+  .intro__kop { font-size: clamp(2.75rem, 4.6vw, 4rem); }
+
+  .venster__balk,
+  .venster__pagina {
+    padding-right: 1.75rem;
+    padding-left: 1.75rem;
+  }
+}
+
+/* ------------------------------------------------------------------
+   12. Voorkeuren van de bezoeker
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .knop,
+  .vink input::before { transition: none; }
+  .is-bezig .venster__pagina::before { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .vink input {
+    -webkit-appearance: auto;
+    appearance: auto;
+  }
+  .vink input::before { content: none; }
+}
+</style>
+</head>
+<body>
+<div class="pagina">
+
+  <!-- ============ Header ============ -->
+  <header class="kop">
+    <p class="merk"><span class="merk__kort">BBsS</span> · BenBuilds Solutions</p>
+  </header>
+
+  <main class="scan">
+
+    <!-- ============ Kop en subkop ============ -->
+    <section class="intro">
+      <h1 class="intro__kop" id="kop">Laat je website gratis scannen</h1>
+      <p class="subkop">Je krijgt een kort rapport in gewone taal, met wat er goed gaat en wat beter kan.</p>
+    </section>
+
+    <!-- ============ Formulier: scan aanvragen ============ -->
+    <div class="aanvraag">
+      <form class="venster" id="scanformulier" action="[SCAN-WEBHOOK-URL]" method="post" accept-charset="utf-8" aria-labelledby="kop">
+
+        <div class="venster__balk">
+          <div class="venster__stippen" aria-hidden="true"><span></span><span></span><span></span></div>
+
+          <div class="veld veld--adres">
+            <!-- TEKST VOORLOPIG -->
+            <label for="website">Website-adres</label>
+            <input type="text" id="website" name="website" inputmode="url" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="website-hint" pattern="\s*(https?:\/\/)?[^\s\/.@]+(\.[^\s\/.@]+)+([\/?#]\S*)?\s*" title="Vul het adres van je website in, bijvoorbeeld www.jouwbedrijf.nl">
+            <p class="hint" id="website-hint">Bijvoorbeeld www.jouwbedrijf.nl</p>
+            <!-- /TEKST VOORLOPIG -->
+          </div>
+        </div>
+
+        <div class="venster__pagina">
+
+          <div class="veld">
+            <label for="naam">Naam</label>
+            <input type="text" id="naam" name="naam" autocomplete="name" required>
+          </div>
+
+          <div class="veld">
+            <label for="email">E-mailadres</label>
+            <!-- TEKST VOORLOPIG -->
+            <input type="email" id="email" name="email" autocomplete="email" spellcheck="false" required pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Vul een geldig e-mailadres in, bijvoorbeeld naam@jouwbedrijf.nl">
+            <!-- /TEKST VOORLOPIG -->
+          </div>
+
+          <div class="veld">
+            <label for="bedrijfsnaam">Bedrijfsnaam <span class="optioneel">(optioneel)</span></label>
+            <input type="text" id="bedrijfsnaam" name="bedrijfsnaam" autocomplete="organization">
+          </div>
+
+          <!-- Honeypot tegen spam. Bezoekers zien dit veld niet; is het ingevuld, dan is het een bot. -->
+          <div class="hp" aria-hidden="true">
+            <!-- TEKST VOORLOPIG -->
+            <label for="fax">Laat dit veld leeg</label>
+            <!-- /TEKST VOORLOPIG -->
+            <input type="text" id="fax" name="fax" tabindex="-1" autocomplete="off">
+          </div>
+
+          <!-- Vinkje opvolging: standaard UIT en niet verplicht -->
+          <div class="vink">
+            <input type="checkbox" id="opvolging" name="opvolging" value="ja">
+            <label for="opvolging">Ja, je mag me maximaal 3 opvolgberichten sturen. Afmelden kan altijd.</label>
+          </div>
+
+          <!-- Vinkje privacyverklaring: standaard UIT en verplicht -->
+          <div class="vink">
+            <input type="checkbox" id="privacy" name="privacy" value="ja" required>
+            <!-- TEKST VOORLOPIG -->
+            <label for="privacy">Ik ga akkoord met de <a href="[PRIVACYVERKLARING-URL]" target="_blank" rel="noopener">privacyverklaring<span class="sr"> (opent in een nieuw tabblad)</span><svg class="nieuw-tabblad" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 3H3v10h10V9.5M9.5 2.5h4v4M13.5 2.5 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a> (verplicht).</label>
+            <!-- /TEKST VOORLOPIG -->
+          </div>
+
+          <button class="knop" type="submit">Scan mijn site</button>
+          <p class="na-knop">Bevestig je e-mailadres, dan sturen we je het rapport.</p>
+
+        </div>
+      </form>
+
+      <p class="limiet">[LIMIET-REGEL]</p>
+    </div>
+
+    <!-- ============ Zo werkt het ============ -->
+    <section class="werkwijze">
+      <!-- TEKST VOORLOPIG -->
+      <h2 class="werkwijze__kop">Zo werkt het</h2>
+      <!-- role="list" is hier bewust: zonder opsommingstekens leest VoiceOver (Safari) dit anders niet als lijst voor. -->
+      <ol class="stappen" role="list">
+        <li>Vul het formulier in.</li>
+        <li>Bevestig je e-mailadres in de mail die je van ons krijgt.</li>
+        <li>Je krijgt het rapport per mail.</li>
+      </ol>
+      <!-- /TEKST VOORLOPIG -->
+    </section>
+
+  </main>
+
+  <!-- ============ Footer ============ -->
+  <footer class="voet">
+    <p>BBsS · BenBuilds Solutions</p>
+    <!-- TEKST VOORLOPIG -->
+    <p><a href="[PRIVACYVERKLARING-URL]">Privacyverklaring</a></p>
+    <!-- /TEKST VOORLOPIG -->
+  </footer>
+
+</div>
+
+<script>
+/* Klein hulpje, geen achterkant. Zonder JavaScript werkt het formulier gewoon.
+   - haalt spaties voor en achter het website-adres weg;
+   - voorkomt dubbel verzenden;
+   - laat de scanlijn lopen terwijl het formulier wordt verstuurd. */
+(function () {
+  var formulier = document.getElementById('scanformulier');
+  if (!formulier) return;
+
+  var adres = document.getElementById('website');
+  var knop = formulier.querySelector('.knop');
+  var bezig = false;
+  var wekker;
+
+  function klaar() {
+    bezig = false;
+    clearTimeout(wekker);
+    formulier.classList.remove('is-bezig');
+    knop.removeAttribute('aria-disabled');
+  }
+
+  formulier.addEventListener('submit', function (gebeurtenis) {
+    if (bezig) {
+      gebeurtenis.preventDefault();
+      return;
+    }
+    adres.value = adres.value.trim();
+    bezig = true;
+    formulier.classList.add('is-bezig');
+    knop.setAttribute('aria-disabled', 'true');
+    wekker = setTimeout(klaar, 15000);
+  });
+
+  /* Komt de bezoeker terug met de terugknop, dan is het formulier weer klaar voor gebruik. */
+  window.addEventListener('pageshow', klaar);
+})();
+</script>
+</body>
+</html>
